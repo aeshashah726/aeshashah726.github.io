@@ -1275,6 +1275,12 @@ html[data-theme="one"] #quick-unlock-submit:hover {
   border-color: #27272a !important;
 }
 
+html.light #quick-unlock-submit *,
+html[data-theme="one"] #quick-unlock-submit * {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
 html.dark #quick-unlock-submit,
 html[data-theme="dark"] #quick-unlock-submit {
   background-color: #ffffff !important;
@@ -1286,6 +1292,12 @@ html.dark #quick-unlock-submit:hover,
 html[data-theme="dark"] #quick-unlock-submit:hover {
   background-color: #e4e4e7 !important;
   border-color: #e4e4e7 !important;
+}
+
+html.dark #quick-unlock-submit *,
+html[data-theme="dark"] #quick-unlock-submit * {
+  color: #18181b !important;
+  stroke: #18181b !important;
 }
 
 #quick-unlock-bar :where(button, input):focus-visible {
