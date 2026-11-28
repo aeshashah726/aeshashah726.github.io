@@ -81,7 +81,8 @@
             </svg>
           </div>
 
-          <p id="quick-unlock-hint" class="text-[11.5px] text-neutral-700 dark:text-neutral-300 leading-relaxed mb-3 px-1">
+          <p id="quick-unlock-hint"
+            class="text-[11.5px] text-neutral-700 dark:text-neutral-300 leading-relaxed mb-3 px-1">
             Some parts of this page are password-protected to comply with the Georgia Institute of Technology Honor
             Code, as they contain academic coursework submissions.
             <span class="block mt-1.5 text-[11px] text-neutral-500 dark:text-neutral-400">
@@ -93,12 +94,13 @@
             <div class="relative flex-1">
               <label for="quick-password-input" class="sr-only">Password</label>
               <input id="quick-password-input" name="password" type="password" required autocomplete="current-password"
-                enterkeyhint="done" placeholder="Enter password..." aria-describedby="quick-unlock-hint quick-unlock-error"
+                enterkeyhint="done" placeholder="Enter password..."
+                aria-describedby="quick-unlock-hint quick-unlock-error"
                 class="w-full h-9 pl-3.5 pr-8 rounded-xl border font-mono placeholder:text-neutral-400 focus:outline-none transition-all" />
               <button id="quick-eye-toggle" type="button" aria-pressed="false" aria-label="Show password"
                 class="absolute inset-y-0 right-0 px-2.5 flex items-center text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors cursor-pointer">
-                <svg id="quick-eye-icon" aria-hidden="true" class="w-3.5 h-3.5 stroke-current fill-none" stroke-width="2"
-                  viewBox="0 0 24 24">
+                <svg id="quick-eye-icon" aria-hidden="true" class="w-3.5 h-3.5 stroke-current fill-none"
+                  stroke-width="2" viewBox="0 0 24 24">
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                   <circle cx="12" cy="12" r="3" />
                 </svg>
@@ -448,7 +450,7 @@
               Braille Buzz
             </h2>
             <div class="text-xs font-mono text-neutral-500 dark:text-neutral-400 mt-1">
-              Hack for Impact 2023 &mdash; Team Project
+              Hack for Impact Project &mdash; hosted by Society of Women Engineers @ Georgia Institute of Technology
             </div>
           </div>
 
@@ -563,7 +565,7 @@
         </div>
 
         <!-- 5. MASC AI: Mosquito Data Classification & Mapping (NASA SEES) -->
-        <div id="masc-ai"
+        <div id="masc-ai" style="scroll-margin-top: 6.5rem;"
           class="portfolio-card scroll-mt-28 bg-[#161619] border border-white/[0.08] p-5 sm:p-6 rounded-2xl transition-all duration-300 hover:border-white/[0.18] shadow-[0_12px_32px_-10px_rgba(0,0,0,0.5)] flex flex-col gap-5 cursor-default">
           <div class="space-y-3">
             <div>
@@ -571,7 +573,7 @@
                 MASC AI: A Novel Method for Effective Mosquito Data Classification and Mapping
               </h2>
               <div class="text-xs font-mono text-neutral-500 dark:text-neutral-400 mt-1">
-                NASA STEM Enhancement in Earth Science (SEES) &mdash; UT Austin Center for Space Research
+                NASA STEM Enhancement in Earth Science (SEES) &amp; UT Austin Center for Space Research
               </div>
             </div>
 
@@ -2024,6 +2026,7 @@
         renderCs7641Gallery();
         setCs7641UnlockedLayout(true);
         cs7641MediaState = 'ready';
+        alignToUrlHash();
       } catch (e) {
         cs7641MediaState = 'idle';
       }
@@ -2116,6 +2119,7 @@
         wsEl.classList.remove('hidden');
         wsEl.classList.add('grid');
         wandersyncMediaState = 'ready';
+        alignToUrlHash();
 
         // Decrypt demo video asynchronously right after slides appear
         decryptAssetBlobUrl(WANDERSYNC_VIDEO_ENC, 'video/mp4', password)
@@ -2524,18 +2528,47 @@
       else if ((lightboxMode === 'aquatic' || lightboxMode === 'braille' || lightboxMode === 'nasa' || lightboxMode === 'wandersync' || lightboxMode === 'cs7641') && e.key === 'ArrowRight') stepActiveLightbox(1);
     });
 
+    let userHasManuallyScrolled = false;
+    window.addEventListener('wheel', () => { userHasManuallyScrolled = true; }, { passive: true, once: true });
+    window.addEventListener('touchmove', () => { userHasManuallyScrolled = true; }, { passive: true, once: true });
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) {
+        userHasManuallyScrolled = true;
+      }
+    }, { passive: true });
+
+    function alignToUrlHash(force = false) {
+      if (!force && userHasManuallyScrolled) return;
+      const hash = window.location.hash ? window.location.hash.slice(1) : '';
+      if (!hash) return;
+      const target = document.getElementById(decodeURIComponent(hash));
+      if (!target) return;
+      const headerOffset = 104;
+      const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+      updateActiveSectionOnScroll();
+    }
+
+    window.addEventListener('hashchange', () => alignToUrlHash(true));
+    window.addEventListener('load', () => {
+      alignToUrlHash();
+      setTimeout(() => alignToUrlHash(), 120);
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       initQuickUnlockBar();
       renderAquaticGallery();
       renderBrailleGallery();
       renderNasaGallery();
       syncLockUI();
+      requestAnimationFrame(() => alignToUrlHash());
     });
     initQuickUnlockBar();
     renderAquaticGallery();
     renderBrailleGallery();
     renderNasaGallery();
     syncLockUI();
+    requestAnimationFrame(() => alignToUrlHash());
   </script>
 </body>
 

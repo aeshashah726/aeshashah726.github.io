@@ -39,6 +39,8 @@ function fixLocalFileLinks() {
         a.setAttribute('href', clean === '' ? prefix + '/index.html' : prefix + '/' + clean + '/index.html');
       } else if (href.endsWith('/')) {
         a.setAttribute('href', href + 'index.html');
+      } else if (href.includes('/#')) {
+        a.setAttribute('href', href.replace('/#', '/index.html#'));
       }
     });
   }
