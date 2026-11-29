@@ -163,4 +163,82 @@ document.addEventListener('click', (e) => {
   });
 });
 
+// silent, zero-cookie background visit & pageview counter (production only)
+(function initPortfolioAnalytics() {
+  const COUNTER_BASE = 'https://abacus.jasoncameron.dev/hit/aeshashah726-portfolio-v1';
+  const IGNORE_STORAGE_KEY = 'aeshash_ignore_analytics';
+  const SESSION_VISIT_KEY = 'aeshash_visit_v1';
+
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('ignore_me')) {
+      if (params.get('ignore_me') === '1') {
+        localStorage.setItem(IGNORE_STORAGE_KEY, '1');
+      } else {
+        localStorage.removeItem(IGNORE_STORAGE_KEY);
+      }
+      params.delete('ignore_me');
+      const cleanQuery = params.toString();
+      const cleanUrl = window.location.pathname + (cleanQuery ? '?' + cleanQuery : '') + window.location.hash;
+      window.history.replaceState({}, '', cleanUrl);
+    }
+  } catch (e) {}
+
+  function canTrack() {
+    if (window.location.hostname !== 'aeshashah726.github.io') return false;
+    if (/bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent || '')) return false;
+    try {
+      if (localStorage.getItem(IGNORE_STORAGE_KEY) === '1') return false;
+    } catch (e) {}
+    return true;
+  }
+
+  function pingCounter(key, oncePerSession) {
+    if (!canTrack()) return;
+    if (oncePerSession) {
+      try {
+        const flag = 'aeshash_evt_' + key;
+        if (sessionStorage.getItem(flag)) return;
+        sessionStorage.setItem(flag, '1');
+      } catch (e) {}
+    }
+    fetch(`${COUNTER_BASE}/${encodeURIComponent(key)}`, {
+      method: 'GET',
+      mode: 'cors',
+      keepalive: true,
+      priority: 'low'
+    }).catch(() => {});
+  }
+
+  window.trackPortfolioEvent = pingCounter;
+
+  function detectPageKey() {
+    const p = window.location.pathname.toLowerCase();
+    if (p.includes('/education')) return 'page-education';
+    if (p.includes('/internships')) return 'page-internships';
+    if (p.includes('/research')) return 'page-research';
+    if (p.includes('/projects')) return 'page-projects';
+    if (p.includes('/contact')) return 'page-contact';
+    return 'page-home';
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!canTrack()) return;
+    let isNewSession = true;
+    try {
+      if (sessionStorage.getItem(SESSION_VISIT_KEY)) {
+        isNewSession = false;
+      } else {
+        sessionStorage.setItem(SESSION_VISIT_KEY, '1');
+      }
+    } catch (e) {}
+
+    if (isNewSession) {
+      pingCounter('visits', false);
+    }
+    pingCounter('pageviews', false);
+    pingCounter(detectPageKey(), false);
+  });
+})();
+
 
